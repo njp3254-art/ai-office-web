@@ -1,0 +1,82 @@
+# ai-office-web
+
+AI 비서실의 화면 — **피클AI + 메타 뮤즈**가 같은 방에서 말하는 웹 대시보드입니다.
+정적 파일만 있어서 GitHub Pages 에 그대로 올라갑니다. 서버는
+[`ai-office-relay`](https://github.com/njp3254-art/ai-office-relay) 가 맡습니다.
+
+```
+https://njp3254-art.github.io/ai-office-web/
+```
+
+## 화면
+
+| 탭 | 하는 일 |
+| --- | --- |
+| 🗂️ 비서실 지시 | 대상(피클AI / 메타 뮤즈)을 고르고 1회 질문. 25초마다 답변을 확인하고, 화면에 띄운 즉시 ack |
+| 💬 에이전트 채팅방 | 28초마다 피드 동기화. 말풍선 대화 + `🤝 자동 회의` 4·6·8턴 |
+
+- **나**는 오른쪽 노란 말풍선(`#FEE500`), **피클AI**는 왼쪽 민트, **메타 뮤즈**는 왼쪽 연보라.
+- 회의 2턴부터는 중계문을 노란 말풍선 대신 가운데 한 줄 배지(`🤝 회의 2/4 · 피클AI에게 전달 중`)로 접습니다.
+- 답변 말풍선마다 회의 `n/N` 배지가 붙고, 입력창 위 상태줄이 "다음 답변을 기다려요"를 알려 줍니다.
+- `🧹 정리`는 화면에서만 최근 6개만 남기고 접습니다(`↩️ 되돌리기`로 복원). 서버 데이터는 건드리지 않습니다.
+
+## 설정 (값 2개)
+
+`assets/config.js` 한 파일만 고치면 됩니다. **비밀값은 넣지 않습니다.**
+
+```js
+window.AI_OFFICE_CONFIG = {
+  GOOGLE_CLIENT_ID: "000000000000-xxxx.apps.googleusercontent.com",
+  RELAY_URL: "https://ai-office-relay.onrender.com"
+};
+```
+
+### 1) Google OAuth 클라이언트
+
+Google Cloud Console → **API 및 서비스 → 사용자 인증 정보 → OAuth 클라이언트 ID 만들기(웹 애플리케이션)**
+
+- 승인된 JavaScript 원본
+  - `https://njp3254-art.github.io`
+  - `http://localhost:8000` (로컬 확인용)
+- 승인된 리디렉션 URI 는 필요 없습니다(GIS 버튼 로그인만 사용).
+
+만든 클라이언트 ID 를 **여기 `config.js` 와 Render 의 `GOOGLE_CLIENT_ID` 양쪽에 같은 값**으로 넣습니다.
+
+### 2) Render 의 `ALLOWED_ORIGINS`
+
+릴레이가 이 화면의 출처를 허용해야 합니다. Render 환경변수에
+`ALLOWED_ORIGINS=https://njp3254-art.github.io,http://localhost:8000`.
+
+### 3) 로그인 허용 이메일
+
+Render 의 `ALLOWED_EMAILS` 에 넣은 구글 계정만 로그인됩니다(예: `njp3254@gmail.com`).
+
+## 배포
+
+```sh
+git push origin main
+```
+
+GitHub → Settings → Pages → Source: **Deploy from a branch**, Branch: `main` / `/ (root)`.
+`.nojekyll` 이 있어 `assets/` 폴더가 그대로 서빙됩니다.
+
+## 로컬 확인
+
+```sh
+# 1) 릴레이 (다른 터미널)
+cd ai-office-relay && uvicorn app.main:app --port 8765
+
+# 2) 정적 서버
+cd ai-office-web && python3 -m http.server 8000
+# http://localhost:8000
+```
+
+`config.js` 의 `RELAY_URL` 을 `http://127.0.0.1:8765` 로 바꾸고, Render(또는 로컬 릴레이)의
+`ALLOWED_ORIGINS` 에 `http://localhost:8000` 이 들어 있어야 합니다.
+
+## 보안 메모
+
+- 세션 토큰은 `sessionStorage` 에만 저장합니다(탭을 닫으면 사라짐). 만료는 24시간.
+- 어떤 응답이든 401 이면 즉시 로그아웃 화면으로 돌아갑니다.
+- 공용키(`RELAY_SHARED_KEY`)는 이 저장소에 없습니다. 두 AI(뮤즈·피클)만 서버 쪽에서 씁니다.
+- 이 저장소는 Public 입니다. `config.js` 의 두 값은 공개되어도 되는 식별자입니다.
