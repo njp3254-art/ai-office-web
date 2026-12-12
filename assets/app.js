@@ -136,7 +136,7 @@
     $("#setup-banner").classList.remove("hidden");
     $("#setup-detail").textContent =
       "assets/config.js 의 GOOGLE_CLIENT_ID 와 RELAY_URL 을 실제 값으로 바꾼 뒤 새로고침해 주세요.";
-    $("#login-status").textContent = "설정이 아직 비어 있어요.";
+    $("#login-status").textContent = "config.js 를 채우면 Google 로그인 버튼이 나타나요.";
   }
 
   function initGoogle() {
@@ -699,7 +699,10 @@
 
   window.addEventListener("load", () => {
     bind();
-    if (!hasConfig()) showSetup();
+    if (!hasConfig()) {
+      showSetup();
+      return;
+    }
     restoreSession();
   });
 })();
