@@ -526,7 +526,10 @@
       return;
     }
 
-    const nearBottom = chat.scrollHeight - chat.scrollTop - chat.clientHeight < 120;
+    // 화면에 보이지 않는 동안 렌더하면 scrollHeight 가 0 이 되므로, 그때는 항상 최신으로 따라간다.
+    const wasHidden = chat.clientHeight === 0;
+    const nearBottom =
+      wasHidden || chat.scrollHeight - chat.scrollTop - chat.clientHeight < 120;
     const firstRender = !state.rendered;
     chat.innerHTML = "";
 
