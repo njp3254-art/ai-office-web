@@ -401,7 +401,7 @@ button { cursor: pointer; }
   flex: 1;
   min-height: 0;
   overflow-y: auto;
-  padding: 6px 2px 18px;
+  padding: 6px 2px 12px;
   scroll-behavior: smooth;
 }
 
@@ -484,10 +484,10 @@ button { cursor: pointer; }
 
 /* ───────────────────────── 입력 ───────────────────────── */
 .composer {
-  position: sticky;
-  bottom: 0;
-  padding: 10px 0 calc(10px + var(--safe-bottom));
-  background: linear-gradient(to bottom, rgba(247, 244, 236, 0), var(--paper) 22%);
+  flex: 0 0 auto;
+  padding: 10px 0 calc(8px + var(--safe-bottom));
+  background: var(--paper);
+  border-top: 1px solid var(--line);
 }
 .mode-row {
   display: flex;
@@ -773,7 +773,6 @@ const FEED = [
 ];
 
 const json = (data, status) => new Response(JSON.stringify(data), {status: status || 200, headers: {'Content-Type': 'application/json'}});
-const say = (text, status) => json({detail: text}, status);
 
 window.fetch = async (url, options) => {
   const target = String(url);
