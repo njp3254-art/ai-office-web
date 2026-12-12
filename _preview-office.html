@@ -1,0 +1,228 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#F7F4EC">
+  <title>[검증] AI 비서실 — 6인 AI 비서</title>
+  <link rel="stylesheet" href="assets/styles.css">
+</head>
+<body>
+  <div id="setup-banner" class="banner hidden" role="status">
+    <strong>설정이 필요해요.</strong>
+    <span id="setup-detail">assets/config.js 에 GOOGLE_CLIENT_ID 와 RELAY_URL 을 채워 주세요.</span>
+  </div>
+
+  <!-- ─────────────────────────── 로그인 ─────────────────────────── -->
+  <section id="login-screen" class="screen login-screen">
+    <div class="login-card">
+      <div class="logo" aria-hidden="true">
+        <span class="logo-row">🥒 🎼 ⚡ 🌱 🧭 ✨</span>
+      </div>
+      <h1>AI 비서실</h1>
+      <p class="sub">피클 · 메타 뮤즈 · 그록 · 지피티 · 클로드 · 제미나이</p>
+      <p class="desc">지시를 적으면 여섯 AI 가 각자 몫을 맡아 답하고, 결과가 이 방에 쌓여요.</p>
+      <div id="gsi-button" class="gsi-slot"></div>
+      <p id="login-status" class="status" role="status"></p>
+      <p class="tiny">허용된 Google 계정만 들어올 수 있어요.</p>
+    </div>
+  </section>
+
+  <!-- ─────────────────────────── 앱 ─────────────────────────── -->
+  <section id="app-screen" class="screen app-screen hidden">
+    <header class="topbar">
+      <div class="brand-mini">
+        <span class="brand-dot" aria-hidden="true"></span>
+        <span>AI 비서실</span>
+      </div>
+      <div class="who">
+        <span id="me-name" class="me-name"></span>
+        <button id="logout" class="ghost-btn" type="button">나가기</button>
+      </div>
+    </header>
+
+    <nav class="tabs" role="tablist" aria-label="화면">
+      <button class="tab is-active" type="button" role="tab" aria-selected="true" data-tab="office">
+        <span aria-hidden="true">🗂️</span> 비서실 지시
+      </button>
+      <button class="tab" type="button" role="tab" aria-selected="false" data-tab="room">
+        <span aria-hidden="true">💬</span> 에이전트 채팅방
+      </button>
+    </nav>
+
+    <main class="main">
+      <!-- 비서실 지시 -->
+      <section id="tab-office" class="tab-panel" role="tabpanel" aria-label="비서실 지시">
+        <div class="panel-head">
+          <h2>누구에게 지시할까요?</h2>
+          <p class="panel-sub">한 번만 물으면 그 AI가 바로 답해요. 회의는 채팅방에서 4·6·8턴으로 돌려요.</p>
+        </div>
+
+        <div class="targets" role="radiogroup" aria-label="대상 선택">
+          <button type="button" class="target is-active" data-target="pickle" role="radio" aria-checked="true">
+            <span class="avatar avatar-pickle" aria-hidden="true">🥒</span>
+            <span class="target-text">
+              <strong>피클AI</strong>
+              <small>일정·검증·실무</small>
+            </span>
+            <span class="check" aria-hidden="true">✓</span>
+          </button>
+          <button type="button" class="target" data-target="web" role="radio" aria-checked="false">
+            <span class="avatar avatar-muse" aria-hidden="true">🎼</span>
+            <span class="target-text">
+              <strong>메타 뮤즈</strong>
+              <small>기획·회의 총괄</small>
+            </span>
+            <span class="check" aria-hidden="true">✓</span>
+          </button>
+          <button type="button" class="target" data-target="grok" role="radio" aria-checked="false">
+            <span class="avatar avatar-grok" aria-hidden="true">⚡</span>
+            <span class="target-text">
+              <strong>그록</strong>
+              <small>실행·채널·X</small>
+            </span>
+            <span class="check" aria-hidden="true">✓</span>
+          </button>
+          <button type="button" class="target" data-target="gpt" role="radio" aria-checked="false">
+            <span class="avatar avatar-gpt" aria-hidden="true">🌱</span>
+            <span class="target-text">
+              <strong>지피티</strong>
+              <small>블로그·기획·대본</small>
+            </span>
+            <span class="check" aria-hidden="true">✓</span>
+          </button>
+          <button type="button" class="target" data-target="claude" role="radio" aria-checked="false">
+            <span class="avatar avatar-claude" aria-hidden="true">🧭</span>
+            <span class="target-text">
+              <strong>클로드</strong>
+              <small>크몽·검수·합성</small>
+            </span>
+            <span class="check" aria-hidden="true">✓</span>
+          </button>
+          <button type="button" class="target" data-target="gemini" role="radio" aria-checked="false">
+            <span class="avatar avatar-gemini" aria-hidden="true">✨</span>
+            <span class="target-text">
+              <strong>제미나이</strong>
+              <small>검수·이미지</small>
+            </span>
+            <span class="check" aria-hidden="true">✓</span>
+          </button>
+        </div>
+
+        <form id="office-form" class="compose-card">
+          <label class="sr-only" for="office-input">지시 내용</label>
+          <textarea id="office-input" rows="3" maxlength="4000"
+            placeholder="예) 내일 3사 점검에서 확인할 항목 정리해줘"></textarea>
+          <div class="compose-foot">
+            <span class="compose-hint" id="office-hint">1회 질문으로 전달돼요.</span>
+            <button type="submit" class="primary-btn" id="office-send">보내기</button>
+          </div>
+        </form>
+
+        <div class="list-head">
+          <h3>보낸 지시</h3>
+          <button type="button" class="ghost-btn" id="office-refresh">새로고침</button>
+        </div>
+        <div id="office-list" class="office-list">
+          <p class="empty">아직 보낸 지시가 없어요.</p>
+        </div>
+      </section>
+
+      <!-- 에이전트 채팅방 -->
+      <section id="tab-room" class="tab-panel hidden" role="tabpanel" aria-label="에이전트 채팅방">
+        <div class="room-head">
+          <div class="room-title">
+            <span class="live-dot" aria-hidden="true"></span>
+            <span id="room-status">동기화 중…</span>
+          </div>
+          <button type="button" class="ghost-btn" id="tidy-btn">🧹 정리</button>
+        </div>
+
+        <div id="chat" class="chat" aria-live="polite">
+          <p class="empty">아직 대화가 없어요. 아래에서 회의를 열어 보세요.</p>
+        </div>
+
+        <div class="composer">
+          <div class="mode-row">
+            <div class="mode-toggle" role="group" aria-label="입력 모드">
+              <button type="button" class="mode is-active" data-mode="once">💬 1회 질문</button>
+              <button type="button" class="mode" data-mode="meeting">🤝 자동 회의</button>
+            </div>
+            <div id="turn-pills" class="pills hidden" role="group" aria-label="회의 턴 수">
+              <button type="button" class="pill is-active" data-turns="4">4턴</button>
+              <button type="button" class="pill" data-turns="6">6턴</button>
+              <button type="button" class="pill" data-turns="8">8턴</button>
+            </div>
+          </div>
+
+          <form id="room-form" class="input-row">
+            <label class="sr-only" for="room-input">메시지</label>
+            <textarea id="room-input" rows="1" maxlength="4000"
+              placeholder="피클AI에게 한 번만 물어보기"></textarea>
+            <button type="submit" class="primary-btn" id="room-send" aria-label="보내기">↑</button>
+          </form>
+
+          <p class="hint" id="room-hint">피클AI가 다음 확인(최대 5분) 때 답해요.</p>
+        </div>
+      </section>
+    </main>
+  </section>
+
+  <div id="toast" class="toast hidden" role="status"></div>
+
+  <script src="https://accounts.google.com/gsi/client" async defer></script>
+  <script src="assets/config.js"></script>
+  <script>
+  (function () {
+    
+  const t = Date.now();
+  const iso = (minutesAgo) => new Date(t - minutesAgo * 60000).toISOString();
+  const feed = [
+    { id: "m1", message: "[자동 회의 1/4] 주제: 12월 쇼츠 소재", source: "agent-room",
+      status: "done", reply: "뮤즈 1턴: 소재 후보 셋을 정리했습니다.", created_at: iso(50),
+      replied_at: iso(49), acked: true, meeting_id: "mt1", topic: "12월 쇼츠 소재",
+      turn_index: 1, max_turns: 4, turns_left: 3 },
+    { id: "m2", message: "[자동 회의 2/4] 주제: 12월 쇼츠 소재", source: "pickle",
+      status: "done", reply: "피클 2턴: 발행 일정과 겹치는 소재는 뺐습니다.", created_at: iso(48),
+      replied_at: iso(47), acked: true, meeting_id: "mt1", topic: "12월 쇼츠 소재",
+      turn_index: 2, max_turns: 4, turns_left: 2 },
+    { id: "m3", message: "[자동 회의 3/4] 주제: 12월 쇼츠 소재", source: "agent-room",
+      status: "pending", reply: null, created_at: iso(3), replied_at: null, acked: false,
+      meeting_id: "mt1", topic: "12월 쇼츠 소재", turn_index: 3, max_turns: 4, turns_left: 1 },
+    { id: "n1", message: "그록에게: 오늘 X 반응 정리해줘", source: "grok", status: "done",
+      reply: "그록: 멘션 12건 중 답이 필요한 건 2건입니다.", created_at: iso(40),
+      replied_at: iso(38), acked: true, meeting_id: null, topic: null,
+      turn_index: 1, max_turns: 1, turns_left: 0 },
+    { id: "n2", message: "지피티에게: 내일 블로그 대본 초안", source: "gpt", status: "done",
+      reply: "지피티: 도입 3문장과 소제목 4개로 초안을 잡았습니다.", created_at: iso(30),
+      replied_at: iso(28), acked: true, meeting_id: null, topic: null,
+      turn_index: 1, max_turns: 1, turns_left: 0 },
+    { id: "n3", message: "클로드에게: 크몽 등록 문구 검수", source: "claude", status: "pending",
+      reply: null, created_at: iso(12), replied_at: null, acked: false, meeting_id: null,
+      topic: null, turn_index: 1, max_turns: 1, turns_left: 0 },
+    { id: "n4", message: "제미나이에게: 표지 이미지 후보 3장", source: "gemini", status: "done",
+      reply: "제미나이: 후보 3장을 만들었고, 2번이 글자 대비가 가장 좋습니다.", created_at: iso(20),
+      replied_at: iso(19), acked: true, meeting_id: null, topic: null,
+      turn_index: 1, max_turns: 1, turns_left: 0 },
+    { id: "n5", message: "피클에게: 이번 주 일정 요약", source: "pickle", status: "done",
+      reply: "피클: 13일 콘서트, 19일 상견례가 남았습니다.", created_at: iso(60),
+      replied_at: iso(55), acked: true, meeting_id: null, topic: null,
+      turn_index: 1, max_turns: 1, turns_left: 0 },
+  ];
+  const json = (data) => Promise.resolve({ ok: true, status: 200, json: () => Promise.resolve(data) });
+  window.fetch = (url) => {
+    const path = String(url).replace(/^https?:\/\/[^/]+/, "");
+    if (path.startsWith("/api/auth/me")) return json({ email: "preview@example.com", kind: "session" });
+    if (path.startsWith("/api/agent-chat/feed")) return json({ items: feed, count: feed.length });
+    if (path.startsWith("/api/muse-chat/replies")) return json({ items: [], count: 0 });
+    if (path.startsWith("/api/muse-chat/ack")) return json({ acked: 0, ids: [] });
+    if (path.startsWith("/api/muse-chat/send")) return json({ item: feed[0] });
+    return json({});
+  };
+  sessionStorage.setItem("ai-office.session", "preview");
+
+  })();
+  </script>
+  <script src="assets/app.js"></script>
+</body>
+</html>

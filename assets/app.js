@@ -17,7 +17,23 @@
   const OFFICE_POLL_MS = 25000;
   const ROOM_POLL_MS = 28000;
 
-  const LABELS = { pickle: "피클AI", muse: "메타 뮤즈", me: "나" };
+  const LABELS = {
+    pickle: "피클AI",
+    muse: "메타 뮤즈",
+    grok: "그록",
+    gpt: "지피티",
+    claude: "클로드",
+    gemini: "제미나이",
+    me: "나",
+  };
+  const PERSON = {
+    pickle: { avatar: "🥒", avatarClass: "avatar-pickle" },
+    muse: { avatar: "🎼", avatarClass: "avatar-muse" },
+    grok: { avatar: "⚡", avatarClass: "avatar-grok" },
+    gpt: { avatar: "🌱", avatarClass: "avatar-gpt" },
+    claude: { avatar: "🧭", avatarClass: "avatar-claude" },
+    gemini: { avatar: "✨", avatarClass: "avatar-gemini" },
+  };
   const MUSE_SOURCES = new Set(["web", "agent-room"]);
 
   const state = {
@@ -64,7 +80,13 @@
   }
 
   function sourcePerson(source) {
-    return MUSE_SOURCES.has(source) ? "muse" : "pickle";
+    const name = String(source || "");
+    if (MUSE_SOURCES.has(name)) return "muse";
+    return Object.prototype.hasOwnProperty.call(PERSON, name) ? name : "pickle";
+  }
+
+  function personMeta(source) {
+    return PERSON[sourcePerson(source)] || PERSON.pickle;
   }
 
   function toast(message, ms = 2600) {
@@ -295,7 +317,7 @@
     $("#office-hint").textContent =
       target === "pickle"
         ? "1회 질문으로 전달돼요 · 다음 확인(최대 5분) 때 답해요."
-        : "1회 질문으로 전달돼요 · 1분 폴링으로 답해요.";
+        : "1회 질문으로 전달돼요 · 1분 확인 때 답해요.";
   }
 
   async function seedOffice() {
@@ -341,7 +363,7 @@
     }
     list.innerHTML = "";
     items.forEach((item) => {
-      const who = item.source === "pickle" ? "pickle" : "muse";
+      const who = sourcePerson(item.source);
       const card = document.createElement("article");
       card.className = "note";
       card.dataset.state = item.status === "done" ? "done" : "pending";
@@ -350,7 +372,7 @@
       head.className = "note-head";
       const chip = document.createElement("span");
       chip.className = `note-chip chip-${who}`;
-      chip.textContent = LABELS[who];
+      chip.textContent = LABELS[who] || who;
       const statusSpan = document.createElement("span");
       statusSpan.textContent = item.status === "done" ? "답변 도착" : "대기 중";
       const time = document.createElement("span");
@@ -394,7 +416,7 @@
       state.officeNotes.set(data.item.id, data.item);
       input.value = "";
       renderOffice();
-      toast(`${LABELS[state.target]}에게 전달했어요.`);
+      toast(`${LABELS[sourcePerson(state.target)]}에게 전달했어요.`);
     } catch (error) {
       toast(error.message || "보내지 못했어요.");
     } finally {
@@ -565,6 +587,7 @@
 
       if (item.status === "done" && item.reply) {
         const person = sourcePerson(item.source);
+        const meta = personMeta(item.source);
         chat.append(
           chatBubble({
             person,
@@ -572,8 +595,8 @@
             text: item.reply,
             time: escapeTime(item.replied_at),
             tag: item.meeting_id && item.max_turns ? `${item.turn_index}/${item.max_turns}` : "",
-            avatarClass: person === "pickle" ? "avatar-pickle" : "avatar-muse",
-            avatarText: person === "pickle" ? "🥒" : "🎼",
+            avatarClass: meta.avatarClass,
+            avatarText: meta.avatar,
           })
         );
       }

@@ -1,5 +1,6 @@
-/* AI 비서실 — 피클 + 메타 뮤즈
-   따뜻한 종이색 바탕, 노랑(나) · 민트(피클AI) · 연보라(메타 뮤즈) 세 사람만 쓴다. */
+/* AI 비서실 — 6인(피클 · 메타 뮤즈 · 그록 · 지피티 · 클로드 · 제미나이)
+   따뜻한 종이색 바탕, 사람마다 한 색만 쓴다.
+   나(노랑) · 피클(민트) · 뮤즈(연보라) · 그록(회색) · 지피티(연두) · 클로드(살구) · 제미나이(하늘) */
 
 :root {
   --paper: #f7f4ec;
@@ -17,6 +18,19 @@
   --muse: #e8e1ff;
   --muse-ink: #2c1e5c;
   --muse-line: #d3c7ff;
+
+  --grok: #e7e9ee;
+  --grok-ink: #1c2230;
+  --grok-line: #cfd4dd;
+  --gpt: #ddf3e4;
+  --gpt-ink: #0c3b22;
+  --gpt-line: #bde7ca;
+  --claude: #ffe6d6;
+  --claude-ink: #57250e;
+  --claude-line: #f6cab0;
+  --gemini: #dde9ff;
+  --gemini-ink: #17305c;
+  --gemini-line: #c2d5f8;
 
   --accent: #1f6f5c;
   --shadow: 0 10px 30px rgba(52, 43, 24, 0.08);
@@ -114,6 +128,7 @@ button { cursor: pointer; }
   font-size: 34px;
   margin-bottom: 14px;
 }
+.logo-row { line-height: 1; letter-spacing: 2px; font-size: 26px; }
 .logo-pickle, .logo-muse { line-height: 1; }
 .logo-plus { font-size: 22px; color: var(--muted); }
 
@@ -282,6 +297,10 @@ button { cursor: pointer; }
 .avatar-me { background: var(--me); border-color: #ecd400; }
 .avatar-pickle { background: var(--pickle); border-color: var(--pickle-line); }
 .avatar-muse { background: var(--muse); border-color: var(--muse-line); }
+.avatar-grok { background: var(--grok); border-color: var(--grok-line); }
+.avatar-gpt { background: var(--gpt); border-color: var(--gpt-line); }
+.avatar-claude { background: var(--claude); border-color: var(--claude-line); }
+.avatar-gemini { background: var(--gemini); border-color: var(--gemini-line); }
 .avatar-sm { width: 28px; height: 28px; font-size: 15px; }
 
 .compose-card {
@@ -350,6 +369,10 @@ button { cursor: pointer; }
 }
 .chip-pickle { background: var(--pickle); color: var(--pickle-ink); }
 .chip-muse { background: var(--muse); color: var(--muse-ink); }
+.chip-grok { background: var(--grok); color: var(--grok-ink); }
+.chip-gpt { background: var(--gpt); color: var(--gpt-ink); }
+.chip-claude { background: var(--claude); color: var(--claude-ink); }
+.chip-gemini { background: var(--gemini); color: var(--gemini-ink); }
 .chip-wait { background: #f1ecdf; color: #7a715f; }
 .note-q { font-size: 14px; white-space: pre-wrap; word-break: break-word; }
 .note-a {
@@ -442,6 +465,30 @@ button { cursor: pointer; }
   background: var(--muse);
   border-color: var(--muse-line);
   color: var(--muse-ink);
+  border-bottom-left-radius: 6px;
+}
+.message.grok .bubble {
+  background: var(--grok);
+  border-color: var(--grok-line);
+  color: var(--grok-ink);
+  border-bottom-left-radius: 6px;
+}
+.message.gpt .bubble {
+  background: var(--gpt);
+  border-color: var(--gpt-line);
+  color: var(--gpt-ink);
+  border-bottom-left-radius: 6px;
+}
+.message.claude .bubble {
+  background: var(--claude);
+  border-color: var(--claude-line);
+  color: var(--claude-ink);
+  border-bottom-left-radius: 6px;
+}
+.message.gemini .bubble {
+  background: var(--gemini);
+  border-color: var(--gemini-line);
+  color: var(--gemini-ink);
   border-bottom-left-radius: 6px;
 }
 .bubble .tag {
@@ -582,9 +629,12 @@ button { cursor: pointer; }
   .topbar { padding: 12px 14px 8px; }
   .tabs { padding: 0 12px 10px; }
   .main { padding: 0 12px; }
-  .targets { grid-template-columns: 1fr; gap: 8px; }
-  .target { padding: 11px 12px; }
-  .target small { font-size: 12px; }
+  .targets { grid-template-columns: 1fr 1fr; gap: 8px; }
+  .target { padding: 9px 10px; gap: 8px; border-radius: 14px; }
+  .target .avatar { width: 28px; height: 28px; font-size: 15px; }
+  .target strong { font-size: 13px; }
+  .target small { font-size: 11px; line-height: 1.3; }
+  .target .check { top: 8px; right: 8px; width: 16px; height: 16px; font-size: 10px; }
   .message .body { max-width: 82%; }
   .bubble { font-size: 14px; padding: 9px 12px; }
   .login-card { padding: 28px 20px 24px; border-radius: 22px; }

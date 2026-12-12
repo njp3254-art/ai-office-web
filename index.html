@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#F7F4EC">
-  <title>AI 비서실 — 피클 + 메타 뮤즈</title>
+  <title>AI 비서실 — 6인 AI 비서</title>
   <link rel="stylesheet" href="assets/styles.css">
 </head>
 <body>
@@ -17,13 +17,11 @@
   <section id="login-screen" class="screen login-screen">
     <div class="login-card">
       <div class="logo" aria-hidden="true">
-        <span class="logo-pickle">🥒</span>
-        <span class="logo-plus">+</span>
-        <span class="logo-muse">🎼</span>
+        <span class="logo-row">🥒 🎼 ⚡ 🌱 🧭 ✨</span>
       </div>
       <h1>AI 비서실</h1>
-      <p class="sub">피클 + 메타 뮤즈 · 4·6·8턴 자동 회의</p>
-      <p class="desc">지시를 적으면 두 AI가 서로 회의하고, 결과가 이 방에 쌓여요.</p>
+      <p class="sub">피클 · 메타 뮤즈 · 그록 · 지피티 · 클로드 · 제미나이</p>
+      <p class="desc">지시를 적으면 여섯 AI 가 각자 몫을 맡아 답하고, 결과가 이 방에 쌓여요.</p>
       <div id="gsi-button" class="gsi-slot"></div>
       <p id="login-status" class="status" role="status"></p>
       <p class="tiny">허용된 Google 계정만 들어올 수 있어요.</p>
@@ -57,7 +55,7 @@
       <section id="tab-office" class="tab-panel" role="tabpanel" aria-label="비서실 지시">
         <div class="panel-head">
           <h2>누구에게 지시할까요?</h2>
-          <p class="panel-sub">한 번만 물으면 바로 답해요. 회의는 채팅방에서 4·6·8턴으로 돌려요.</p>
+          <p class="panel-sub">한 번만 물으면 그 AI가 바로 답해요. 회의는 채팅방에서 4·6·8턴으로 돌려요.</p>
         </div>
 
         <div class="targets" role="radiogroup" aria-label="대상 선택">
@@ -65,7 +63,7 @@
             <span class="avatar avatar-pickle" aria-hidden="true">🥒</span>
             <span class="target-text">
               <strong>피클AI</strong>
-              <small>일정·자료·실무. 다음 확인(최대 5분) 때 답해요</small>
+              <small>일정·검증·실무</small>
             </span>
             <span class="check" aria-hidden="true">✓</span>
           </button>
@@ -73,7 +71,39 @@
             <span class="avatar avatar-muse" aria-hidden="true">🎼</span>
             <span class="target-text">
               <strong>메타 뮤즈</strong>
-              <small>기획·아이디어. 1분 폴링으로 답해요</small>
+              <small>기획·회의 총괄</small>
+            </span>
+            <span class="check" aria-hidden="true">✓</span>
+          </button>
+          <button type="button" class="target" data-target="grok" role="radio" aria-checked="false">
+            <span class="avatar avatar-grok" aria-hidden="true">⚡</span>
+            <span class="target-text">
+              <strong>그록</strong>
+              <small>실행·채널·X</small>
+            </span>
+            <span class="check" aria-hidden="true">✓</span>
+          </button>
+          <button type="button" class="target" data-target="gpt" role="radio" aria-checked="false">
+            <span class="avatar avatar-gpt" aria-hidden="true">🌱</span>
+            <span class="target-text">
+              <strong>지피티</strong>
+              <small>블로그·기획·대본</small>
+            </span>
+            <span class="check" aria-hidden="true">✓</span>
+          </button>
+          <button type="button" class="target" data-target="claude" role="radio" aria-checked="false">
+            <span class="avatar avatar-claude" aria-hidden="true">🧭</span>
+            <span class="target-text">
+              <strong>클로드</strong>
+              <small>크몽·검수·합성</small>
+            </span>
+            <span class="check" aria-hidden="true">✓</span>
+          </button>
+          <button type="button" class="target" data-target="gemini" role="radio" aria-checked="false">
+            <span class="avatar avatar-gemini" aria-hidden="true">✨</span>
+            <span class="target-text">
+              <strong>제미나이</strong>
+              <small>검수·이미지</small>
             </span>
             <span class="check" aria-hidden="true">✓</span>
           </button>
