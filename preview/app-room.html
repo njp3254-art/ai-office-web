@@ -405,7 +405,6 @@ button { cursor: pointer; }
   min-height: 0;
   overflow-y: auto;
   padding: 6px 2px 12px;
-  scroll-behavior: smooth;
 }
 
 .message {
@@ -1382,7 +1381,7 @@ window.fetch = async (url, options) => {
 
   function scrollToLatest(chat) {
     const go = () => {
-      chat.scrollTop = chat.scrollHeight;
+      chat.scrollTo({ top: chat.scrollHeight, behavior: "auto" });
     };
     requestAnimationFrame(go);
     setTimeout(go, 80);

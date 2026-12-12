@@ -584,7 +584,7 @@
 
   function scrollToLatest(chat) {
     const go = () => {
-      chat.scrollTop = chat.scrollHeight;
+      chat.scrollTo({ top: chat.scrollHeight, behavior: "auto" });
     };
     requestAnimationFrame(go);
     setTimeout(go, 80);
