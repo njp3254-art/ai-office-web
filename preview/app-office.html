@@ -1375,12 +1375,17 @@ window.fetch = async (url, options) => {
     });
 
     if (state.tidy) applyTidy(chat);
+    const shouldFollow = nearBottom || firstRender;
     state.rendered = true;
-    if (nearBottom || firstRender) {
-      requestAnimationFrame(() => {
-        chat.scrollTop = chat.scrollHeight;
-      });
-    }
+    if (shouldFollow) scrollToLatest(chat);
+  }
+
+  function scrollToLatest(chat) {
+    const go = () => {
+      chat.scrollTop = chat.scrollHeight;
+    };
+    requestAnimationFrame(go);
+    setTimeout(go, 80);
   }
 
   function applyTidy(chat) {
