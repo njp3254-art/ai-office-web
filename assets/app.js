@@ -580,8 +580,8 @@
     });
 
     if (state.tidy) applyTidy(chat);
-    const shouldFollow = nearBottom || firstRender;
-    state.rendered = true;
+    const shouldFollow = nearBottom || firstRender || wasHidden;
+    if (!wasHidden) state.rendered = true;
     if (shouldFollow) scrollToLatest(chat);
   }
 
