@@ -273,6 +273,7 @@
     applyMode();
 
     state.officeSince = new Date().toISOString();
+    setTarget(state.target);
     seedOffice();
     refreshFeed({ initial: true });
     pollOffice();
