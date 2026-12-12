@@ -1484,6 +1484,6 @@ window.fetch = async (url, options) => {
   });
 })();
 </script>
-<script>window.addEventListener('load', () => setTimeout(() => document.querySelector('[data-tab="room"]').click(), 300));</script>
+<script>window.addEventListener('load', () => setTimeout(() => { document.querySelector('[data-mode="once"]').click(); document.querySelector('[data-tab="room"]').click(); }, 300));</script>
 </body>
 </html>
