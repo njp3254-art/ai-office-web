@@ -32,6 +32,7 @@
     feed: [],
     acked: new Set(),
     tidy: false,
+    rendered: false,
     officeTimer: null,
     roomTimer: null,
     sending: false,
@@ -223,6 +224,7 @@
     state.feed = [];
     state.officeNotes.clear();
     state.acked.clear();
+    state.rendered = false;
     $("#chat").innerHTML = '<p class="empty">아직 대화가 없어요. 아래에서 회의를 열어 보세요.</p>';
     $("#office-list").innerHTML = '<p class="empty">아직 보낸 지시가 없어요.</p>';
     if (window.google && window.google.accounts && window.google.accounts.id) {
@@ -525,6 +527,7 @@
     }
 
     const nearBottom = chat.scrollHeight - chat.scrollTop - chat.clientHeight < 120;
+    const firstRender = !state.rendered;
     chat.innerHTML = "";
 
     items.forEach((item) => {
@@ -574,7 +577,12 @@
     });
 
     if (state.tidy) applyTidy(chat);
-    if (nearBottom) chat.scrollTop = chat.scrollHeight;
+    state.rendered = true;
+    if (nearBottom || firstRender) {
+      requestAnimationFrame(() => {
+        chat.scrollTop = chat.scrollHeight;
+      });
+    }
   }
 
   function applyTidy(chat) {
