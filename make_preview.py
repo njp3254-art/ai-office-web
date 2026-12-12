@@ -84,6 +84,9 @@ def build(name: str, room: bool) -> None:
     if room:
         page = page.replace("</body>", ROOM_SWITCH + "</body>")
     page = page.replace("<title>", "<title>[검증] ")
+    # 브라우저 캐시에 걸리지 않도록 정적 파일에 버전을 붙인다
+    for asset in ("styles.css", "app.js", "config.js"):
+        page = page.replace(f"assets/{asset}", f"assets/{asset}?v=six")
     (root / name).write_text(page, encoding="utf-8")
     print("wrote", name)
 
@@ -102,15 +105,15 @@ def build_wrapper() -> None:
   <div class="row">
     <figure>
       <figcaption>390px · 비서실 지시</figcaption>
-      <iframe id="f390" src="_preview-office.html" width="390" height="844"></iframe>
+      <iframe id="f390" src="_preview-office2.html" width="390" height="844"></iframe>
     </figure>
     <figure>
       <figcaption>390px · 채팅방</figcaption>
-      <iframe id="f390room" src="_preview-room.html" width="390" height="844"></iframe>
+      <iframe id="f390room" src="_preview-room2.html" width="390" height="844"></iframe>
     </figure>
     <figure>
       <figcaption>780px · 비서실 지시</figcaption>
-      <iframe id="f780" src="_preview-office.html" width="780" height="844"></iframe>
+      <iframe id="f780" src="_preview-office2.html" width="780" height="844"></iframe>
     </figure>
   </div>
 </body></html>
@@ -119,6 +122,6 @@ def build_wrapper() -> None:
     print("wrote _preview.html")
 
 
-build("_preview-office.html", room=False)
-build("_preview-room.html", room=True)
+build("_preview-office2.html", room=False)
+build("_preview-room2.html", room=True)
 build_wrapper()
