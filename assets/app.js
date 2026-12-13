@@ -608,8 +608,9 @@
     name.textContent = LABELS[who] || who;
     const statusEl = document.createElement("span");
     statusEl.className = "mc-state";
+    const doneTime = escapeTime(item.replied_at);
     statusEl.textContent =
-      item.status === "done" ? `완료 ${escapeTime(item.replied_at)}`.trim() : "대기 중";
+      item.status === "done" ? (doneTime ? `완료 · ${doneTime}` : "완료") : "대기 중";
     top.append(name, statusEl);
 
     const text = document.createElement("div");
