@@ -371,7 +371,10 @@
       const items = data.items || [];
       if (items.length) {
         items.sort((a, b) => String(a.replied_at).localeCompare(String(b.replied_at)));
-        items.forEach((item) => state.officeNotes.set(item.id, item));
+        items.forEach((item) => {
+          if (item.meeting_id) return; // 회의는 채팅방 카드에서 보여 준다(병렬 회의 6건이 지시 목록을 덮지 않게)
+          state.officeNotes.set(item.id, item);
+        });
         state.officeSince = String(items[items.length - 1].replied_at);
         renderOffice();
         ackRendered();
