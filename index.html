@@ -55,7 +55,7 @@
       <section id="tab-office" class="tab-panel" role="tabpanel" aria-label="비서실 지시">
         <div class="panel-head">
           <h2>누구에게 지시할까요?</h2>
-          <p class="panel-sub">한 번만 물으면 그 AI가 바로 답해요. 회의는 채팅방에서 4·6·8턴으로 돌려요.</p>
+          <p class="panel-sub">한 번만 물으면 그 AI가 바로 답해요. 회의는 채팅방에서 6창구 병렬 회의(기본)나 2인 자동 회의로 돌려요.</p>
         </div>
 
         <div class="targets" role="radiogroup" aria-label="대상 선택">
@@ -145,8 +145,9 @@
         <div class="composer">
           <div class="mode-row">
             <div class="mode-toggle" role="group" aria-label="입력 모드">
-              <button type="button" class="mode is-active" data-mode="once">💬 1회 질문</button>
-              <button type="button" class="mode" data-mode="meeting">🤝 자동 회의</button>
+              <button type="button" class="mode is-active" data-mode="parallel">🏛️ 6창구 병렬 회의</button>
+              <button type="button" class="mode" data-mode="meeting">🤝 2인 자동 회의</button>
+              <button type="button" class="mode" data-mode="once">💬 1회 질문</button>
             </div>
             <div id="turn-pills" class="pills hidden" role="group" aria-label="회의 턴 수">
               <button type="button" class="pill is-active" data-turns="4">4턴</button>
@@ -158,11 +159,11 @@
           <form id="room-form" class="input-row">
             <label class="sr-only" for="room-input">메시지</label>
             <textarea id="room-input" rows="1" maxlength="4000"
-              placeholder="피클AI에게 한 번만 물어보기"></textarea>
+              placeholder="여섯 창구에 동시에 물을 안건"></textarea>
             <button type="submit" class="primary-btn" id="room-send" aria-label="보내기">↑</button>
           </form>
 
-          <p class="hint" id="room-hint">피클AI가 다음 확인(최대 5분) 때 답해요.</p>
+          <p class="hint" id="room-hint">여섯 창구가 같은 주제로 동시에 답해요. 서로 기다리지 않아요.</p>
         </div>
       </section>
     </main>

@@ -16,6 +16,8 @@
 
   const OFFICE_POLL_MS = 25000;
   const ROOM_POLL_MS = 28000;
+  const MODES = new Set(["once", "meeting", "parallel"]);
+  const DEFAULT_MODE = "parallel";
 
   const LABELS = {
     pickle: "피클AI",
@@ -35,6 +37,8 @@
     gemini: { avatar: "✨", avatarClass: "avatar-gemini" },
   };
   const MUSE_SOURCES = new Set(["web", "agent-room"]);
+  // 6창구 병렬 회의는 여섯 창구가 같은 주제로 동시에 답한다(서버 source 이름 순서).
+  const PARALLEL_ORDER = ["agent-room", "pickle", "grok", "claude", "gpt", "gemini"];
 
   const state = {
     email: "",
@@ -47,6 +51,8 @@
     officeSince: "",
     feed: [],
     acked: new Set(),
+    followupDrafts: new Map(),
+    focusedFollowup: "",
     tidy: false,
     rendered: false,
     officeTimer: null,
@@ -66,6 +72,7 @@
   };
 
   const MEETING_HEADER = /^\[자동 회의 (\d+)\/(\d+)\]\s*(?:주제:\s*)?([^\n]*)\n?/;
+  const PARALLEL_HEADER = /^\[6창구 회의(?:\s+(\d+)라운드)?\]\s*(?:주제:\s*)?([^\n]*)\n?/;
 
   function splitHeader(text) {
     const raw = String(text || "");
@@ -77,6 +84,25 @@
       topic: match[3].trim(),
       body: raw.slice(match[0].length).trim(),
     };
+  }
+
+  function splitParallel(text) {
+    const raw = String(text || "");
+    const match = raw.match(PARALLEL_HEADER);
+    if (!match) return { round: 0, topic: "", body: raw.trim(), quoted: "" };
+    const body = raw.slice(match[0].length).trim();
+    const marker = "\n\n직전 라운드 의견:";
+    const cut = body.indexOf(marker);
+    return {
+      round: match[1] ? Number(match[1]) : 1,
+      topic: match[2].trim(),
+      body: cut >= 0 ? body.slice(0, cut).trim() : body,
+      quoted: cut >= 0 ? body.slice(cut + marker.length).trim() : "",
+    };
+  }
+
+  function roundOf(item) {
+    return Number(item.round || item.turn_index || 1);
   }
 
   function sourcePerson(source) {
@@ -246,6 +272,8 @@
     state.feed = [];
     state.officeNotes.clear();
     state.acked.clear();
+    state.followupDrafts.clear();
+    state.focusedFollowup = "";
     state.rendered = false;
     $("#chat").innerHTML = '<p class="empty">아직 대화가 없어요. 아래에서 회의를 열어 보세요.</p>';
     $("#office-list").innerHTML = '<p class="empty">아직 보낸 지시가 없어요.</p>';
@@ -266,7 +294,8 @@
     $("#app-screen").classList.remove("hidden");
     $("#me-name").textContent = state.name;
 
-    state.mode = sessionStorage.getItem(MODE_KEY) === "meeting" ? "meeting" : "once";
+    const storedMode = sessionStorage.getItem(MODE_KEY) || "";
+    state.mode = MODES.has(storedMode) ? storedMode : DEFAULT_MODE;
     state.turns = [4, 6, 8].includes(Number(sessionStorage.getItem(TURNS_KEY)))
       ? Number(sessionStorage.getItem(TURNS_KEY))
       : 4;
@@ -428,7 +457,7 @@
 
   // ────────────────────────────────────────────────────────── 채팅방
   function setMode(mode) {
-    state.mode = mode === "meeting" ? "meeting" : "once";
+    state.mode = MODES.has(mode) ? mode : DEFAULT_MODE;
     sessionStorage.setItem(MODE_KEY, state.mode);
     applyMode();
   }
@@ -440,6 +469,7 @@
   }
 
   function applyMode() {
+    const parallel = state.mode === "parallel";
     const meeting = state.mode === "meeting";
     $$(".mode").forEach((button) => {
       button.classList.toggle("is-active", button.dataset.mode === state.mode);
@@ -450,7 +480,10 @@
     });
     const input = $("#room-input");
     const hint = $("#room-hint");
-    if (meeting) {
+    if (parallel) {
+      input.placeholder = "여섯 창구에 동시에 물을 안건";
+      hint.innerHTML = `<strong>6창구 병렬 회의</strong> · 여섯 창구가 같은 주제로 동시에 답해요. 지피티·제미나이가 늦어도 나머지 네 곳은 바로 답해요.`;
+    } else if (meeting) {
       input.placeholder = "회의 주제나 첫 지시를 적어 주세요";
       hint.innerHTML = `메타 뮤즈가 먼저 답하고, 피클AI와 번갈아 <strong>${state.turns}턴</strong> 회의해요. 마지막 턴 답변이 오면 끝나요.`;
     } else {
@@ -484,6 +517,19 @@
       return;
     }
     const next = pending[0];
+    if (next.mode === "parallel") {
+      const round = roundOf(next);
+      const group = state.feed.filter(
+        (item) => item.meeting_id === next.meeting_id && roundOf(item) === round
+      );
+      const done = group.filter((item) => item.status === "done").length;
+      const waiting = group
+        .filter((item) => item.status !== "done")
+        .map((item) => LABELS[sourcePerson(item.source)])
+        .join(", ");
+      el.textContent = `6창구 회의 ${round}라운드 · ${done}/${group.length} 완료 · 기다리는 중: ${waiting}`;
+      return;
+    }
     const who = LABELS[sourcePerson(next.source)];
     if (next.meeting_id && next.turn_index > 1) {
       el.textContent = `회의 ${next.turn_index}/${next.max_turns} · ${who} 답변을 기다려요`;
@@ -541,6 +587,163 @@
     return wrap;
   }
 
+  function parallelRow(item) {
+    const who = sourcePerson(item.source);
+    const meta = personMeta(item.source);
+    const row = document.createElement("div");
+    row.className = "mc-row";
+    row.dataset.state = item.status === "done" ? "done" : "pending";
+
+    const avatar = document.createElement("span");
+    avatar.className = `avatar avatar-sm ${meta.avatarClass}`;
+    avatar.textContent = meta.avatar;
+    avatar.setAttribute("aria-hidden", "true");
+
+    const body = document.createElement("div");
+    body.className = "mc-body";
+
+    const top = document.createElement("div");
+    top.className = "mc-row-top";
+    const name = document.createElement("strong");
+    name.textContent = LABELS[who] || who;
+    const statusEl = document.createElement("span");
+    statusEl.className = "mc-state";
+    statusEl.textContent =
+      item.status === "done" ? `완료 ${escapeTime(item.replied_at)}`.trim() : "대기 중";
+    top.append(name, statusEl);
+
+    const text = document.createElement("div");
+    text.className = item.status === "done" && item.reply ? "mc-reply" : "mc-wait";
+    text.textContent =
+      item.status === "done" && item.reply ? item.reply : "답변을 기다리는 중";
+
+    body.append(top, text);
+    row.append(avatar, body);
+    return row;
+  }
+
+  function followupForm(meetingId, round) {
+    const form = document.createElement("form");
+    form.className = "mc-follow";
+
+    const input = document.createElement("input");
+    input.type = "text";
+    input.maxLength = 2000;
+    input.placeholder = "다음 라운드 질문 — 직전 답변을 인용해요";
+    input.dataset.followup = meetingId;
+    input.value = state.followupDrafts.get(meetingId) || "";
+    input.addEventListener("input", () => {
+      if (input.value.trim()) state.followupDrafts.set(meetingId, input.value);
+      else state.followupDrafts.delete(meetingId);
+    });
+    input.addEventListener("focus", () => {
+      state.focusedFollowup = meetingId;
+    });
+    input.addEventListener("blur", () => {
+      if (state.focusedFollowup === meetingId) state.focusedFollowup = "";
+    });
+
+    const button = document.createElement("button");
+    button.type = "submit";
+    button.className = "mini-btn";
+    button.textContent = `${round + 1}라운드 열기`;
+
+    form.append(input, button);
+    form.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      const message = input.value.trim();
+      if (!message) return;
+      state.focusedFollowup = "";
+      button.disabled = true;
+      try {
+        await api(`/api/muse-chat/meetings/${encodeURIComponent(meetingId)}/next`, {
+          method: "POST",
+          body: { message },
+        });
+        state.followupDrafts.delete(meetingId);
+        await refreshFeed();
+        toast(`${round + 1}라운드를 열었어요.`);
+      } catch (error) {
+        button.disabled = false;
+        toast(error.message || "다음 라운드를 열지 못했어요.");
+      }
+    });
+    return form;
+  }
+
+  // 같은 meeting_id·라운드의 여섯 창구를 한 카드에 모아 보여 준다.
+  function parallelCard(meetingId, round, items, isLatest) {
+    const first = items[0];
+    const parsed = splitParallel(first.message);
+    const topic = first.topic || parsed.topic || "회의";
+    const done = items.filter((item) => item.status === "done").length;
+    const total = items.length;
+    const ordered = [...items].sort(
+      (a, b) => PARALLEL_ORDER.indexOf(a.source) - PARALLEL_ORDER.indexOf(b.source)
+    );
+
+    const card = document.createElement("article");
+    card.className = "meeting-card";
+    card.dataset.state = done === total ? "done" : "pending";
+
+    const head = document.createElement("div");
+    head.className = "mc-head";
+    const tag = document.createElement("span");
+    tag.className = "mc-tag";
+    tag.textContent = `🏛️ 6창구 병렬 회의 · ${round}라운드`;
+    const counter = document.createElement("span");
+    counter.className = "mc-count";
+    counter.textContent = `${done}/${total} 완료`;
+    const time = document.createElement("span");
+    time.className = "time";
+    time.textContent = escapeTime(first.created_at);
+    head.append(tag, counter, time);
+
+    const topicEl = document.createElement("p");
+    topicEl.className = "mc-topic";
+    topicEl.textContent = `주제: ${topic}`;
+
+    const question = document.createElement("p");
+    question.className = "mc-q";
+    question.textContent = parsed.body || first.message;
+
+    card.append(head, topicEl, question);
+
+    if (parsed.quoted) {
+      const details = document.createElement("details");
+      details.className = "mc-quote";
+      const summary = document.createElement("summary");
+      summary.textContent = "직전 라운드 의견 보기";
+      const pre = document.createElement("pre");
+      pre.textContent = parsed.quoted;
+      details.append(summary, pre);
+      card.append(details);
+    }
+
+    const rows = document.createElement("div");
+    rows.className = "mc-rows";
+    ordered.forEach((item) => rows.append(parallelRow(item)));
+    card.append(rows);
+
+    if (isLatest) {
+      if (total && done === total) {
+        card.append(followupForm(meetingId, round));
+      } else {
+        const waiting = ordered
+          .filter((item) => item.status !== "done")
+          .map((item) => LABELS[sourcePerson(item.source)])
+          .join(", ");
+        const note = document.createElement("p");
+        note.className = "mc-note";
+        note.textContent = waiting
+          ? `여섯 창구가 모두 답하면 다음 라운드를 열 수 있어요 · 기다리는 중: ${waiting}`
+          : "";
+        if (note.textContent) card.append(note);
+      }
+    }
+    return card;
+  }
+
   function renderFeed() {
     const chat = $("#chat");
     const items = [...state.feed].sort((a, b) => String(a.created_at).localeCompare(String(b.created_at)));
@@ -548,6 +751,16 @@
       chat.innerHTML = '<p class="empty">아직 대화가 없어요. 아래에서 회의를 열어 보세요.</p>';
       return;
     }
+
+    // 병렬 회의는 같은 meeting_id·라운드를 한 카드로 모으고, 회의별 최신 라운드를 기억한다.
+    const latestRoundByMeeting = new Map();
+    items.forEach((item) => {
+      if (item.mode !== "parallel") return;
+      const round = roundOf(item);
+      const known = latestRoundByMeeting.get(item.meeting_id) || 0;
+      if (round > known) latestRoundByMeeting.set(item.meeting_id, round);
+    });
+    const drawnCards = new Set();
 
     // 화면에 보이지 않는 동안 렌더하면 scrollHeight 가 0 이 되므로, 그때는 항상 최신으로 따라간다.
     const wasHidden = chat.clientHeight === 0;
@@ -557,6 +770,28 @@
     chat.innerHTML = "";
 
     items.forEach((item) => {
+      if (item.mode === "parallel") {
+        const round = roundOf(item);
+        const cardKey = `${item.meeting_id}#${round}`;
+        if (drawnCards.has(cardKey)) return;
+        drawnCards.add(cardKey);
+        const group = items.filter(
+          (other) =>
+            other.mode === "parallel" &&
+            other.meeting_id === item.meeting_id &&
+            roundOf(other) === round
+        );
+        chat.append(
+          parallelCard(
+            item.meeting_id,
+            round,
+            group,
+            round === (latestRoundByMeeting.get(item.meeting_id) || round)
+          )
+        );
+        return;
+      }
+
       if (item.meeting_id && item.turn_index === 1) {
         const parsed = splitHeader(item.message);
         chat.append(
@@ -607,6 +842,20 @@
     const shouldFollow = nearBottom || firstRender || wasHidden;
     if (!wasHidden) state.rendered = true;
     if (shouldFollow) scrollToLatest(chat);
+    restoreFollowupFocus();
+  }
+
+  // 폴링으로 다시 그려도 다음 라운드 입력 중인 내용과 포커스를 잃지 않게 한다.
+  function restoreFollowupFocus() {
+    const meetingId = state.focusedFollowup;
+    if (!meetingId) return;
+    const input = document.querySelector(`input[data-followup="${meetingId}"]`);
+    if (!input) return;
+    input.focus();
+    const end = input.value.length;
+    try {
+      input.setSelectionRange(end, end);
+    } catch (_) {}
   }
 
   function scrollToLatest(chat) {
@@ -657,18 +906,28 @@
     state.sending = true;
     $("#room-send").disabled = true;
 
-    const meeting = state.mode === "meeting";
-    const body = meeting
-      ? { message, meeting_turns: state.turns }
-      : { message, source: "pickle", meeting_turns: 1 };
+    const mode = state.mode;
+    const body =
+      mode === "parallel"
+        ? { message }
+        : mode === "meeting"
+        ? { message, meeting_turns: state.turns }
+        : { message, source: "pickle", meeting_turns: 1 };
+    const path = mode === "parallel" ? "/api/muse-chat/meeting" : "/api/muse-chat/send";
 
     try {
-      await api("/api/muse-chat/send", { method: "POST", body });
+      await api(path, { method: "POST", body });
       input.value = "";
       input.style.height = "auto";
       await refreshFeed();
       $("#chat").scrollTop = $("#chat").scrollHeight;
-      toast(meeting ? `${state.turns}턴 회의를 열었어요.` : "피클AI에게 전달했어요.");
+      toast(
+        mode === "parallel"
+          ? "6창구 병렬 회의를 열었어요. 여섯 곳이 동시에 답해요."
+          : mode === "meeting"
+          ? `${state.turns}턴 회의를 열었어요.`
+          : "피클AI에게 전달했어요."
+      );
     } catch (error) {
       toast(error.message || "보내지 못했어요.");
     } finally {
