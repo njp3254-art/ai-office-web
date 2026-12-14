@@ -117,14 +117,20 @@
     const match = raw.match(CIRCLE_HEADER);
     if (!match) return { index: 0, max: 0, lap: 0, topic: "", body: raw.trim() };
     const rest = raw.slice(match[0].length).trim();
-    // 첫 턴은 빈 줄 뒤가 질문, 이후 턴은 "앞 창구(…)"부터이므로 질문 부분만 잘라 낸다.
-    const cut = rest.search(/\n\s*\n앞 창구\(/);
+    // 첫 턴은 "순서:" 줄 뒤가 질문, 이후 턴은 "앞 창구(…)"·"앞선 의견 흐름"부터이므로
+    // 카드에 보일 질문 부분만 잘라 낸다.
+    let body = rest;
+    const stops = ["\n\n앞 창구(", "\n\n요청:", "\n\n앞선 의견 흐름:"]
+      .map((marker) => rest.indexOf(marker))
+      .filter((at) => at >= 0);
+    if (stops.length) body = rest.slice(0, Math.min(...stops));
+    body = body.replace(/^순서:[^\n]*\n?/, "").trim();
     return {
       index: Number(match[1]),
       max: Number(match[2]),
       lap: match[3] ? Number(match[3]) : 1,
       topic: match[4].trim(),
-      body: (cut >= 0 ? rest.slice(0, cut) : rest).trim(),
+      body,
     };
   }
 
@@ -534,7 +540,9 @@
     $("#circle-participants").classList.toggle("hidden", !circle);
     $("#circle-note").classList.toggle("hidden", !circle || !state.people.has("gpt"));
     $$(".pill[data-rounds]").forEach((button) => {
-      button.classList.toggle("is-active", Number(button.dataset.rounds) === state.rounds);
+      const on = Number(button.dataset.rounds) === state.rounds;
+      button.classList.toggle("is-active", on);
+      button.setAttribute("aria-pressed", String(on));
     });
     $$(".pill.person").forEach((button) => {
       const on = state.people.has(button.dataset.source);
