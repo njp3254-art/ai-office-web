@@ -55,7 +55,7 @@
       <section id="tab-office" class="tab-panel" role="tabpanel" aria-label="비서실 지시">
         <div class="panel-head">
           <h2>누구에게 지시할까요?</h2>
-          <p class="panel-sub">한 번만 물으면 그 AI가 바로 답해요. 회의는 채팅방에서 6창구 병렬 회의(기본)나 2인 자동 회의로 돌려요.</p>
+          <p class="panel-sub">한 번만 물으면 그 AI가 바로 답해요. 회의는 채팅방에서 6인 순환 자동 회의나 6창구 병렬 회의로 돌려요.</p>
         </div>
 
         <div class="targets" role="radiogroup" aria-label="대상 선택">
@@ -146,14 +146,22 @@
           <div class="mode-row">
             <div class="mode-toggle" role="group" aria-label="입력 모드">
               <button type="button" class="mode is-active" data-mode="parallel">🏛️ 6창구 병렬 회의</button>
-              <button type="button" class="mode" data-mode="meeting">🤝 2인 자동 회의</button>
+              <button type="button" class="mode" data-mode="circle">🔄 6인 자동 회의</button>
               <button type="button" class="mode" data-mode="once">💬 1회 질문</button>
             </div>
-            <div id="turn-pills" class="pills hidden" role="group" aria-label="회의 턴 수">
-              <button type="button" class="pill is-active" data-turns="4">4턴</button>
-              <button type="button" class="pill" data-turns="6">6턴</button>
-              <button type="button" class="pill" data-turns="8">8턴</button>
+            <div id="turn-pills" class="pills hidden" role="group" aria-label="회의 바퀴 수">
+              <button type="button" class="pill is-active" data-rounds="1">1바퀴</button>
+              <button type="button" class="pill" data-rounds="2">2바퀴</button>
             </div>
+          </div>
+
+          <div id="circle-participants" class="pills people hidden" role="group" aria-label="회의 참여자">
+            <button type="button" class="pill person is-on" data-source="agent-room" aria-pressed="true">🎼 메타 뮤즈</button>
+            <button type="button" class="pill person is-on" data-source="pickle" aria-pressed="true">🥒 피클</button>
+            <button type="button" class="pill person" data-source="grok" aria-pressed="false">⚡ 그록 <small>한도 중지</small></button>
+            <button type="button" class="pill person is-on" data-source="claude" aria-pressed="true">🧭 클로드</button>
+            <button type="button" class="pill person is-on" data-source="gpt" aria-pressed="true">🌱 지피티</button>
+            <button type="button" class="pill person is-on" data-source="gemini" aria-pressed="true">✨ 제미나이</button>
           </div>
 
           <form id="room-form" class="input-row">
@@ -164,6 +172,7 @@
           </form>
 
           <p class="hint" id="room-hint">여섯 창구가 같은 주제로 동시에 답해요. 서로 기다리지 않아요.</p>
+          <p class="hint tiny-hint hidden" id="circle-note">지피티는 자동 수신이 없어 ChatGPT 화면에서 확인해야 다음 창구로 넘어가요.</p>
         </div>
       </section>
     </main>
